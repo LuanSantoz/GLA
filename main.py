@@ -2,7 +2,8 @@ import tkinter as tk
 from tkinter import filedialog
 from pathlib import Path
 import pandas as pd
-import os
+
+from arquivo import selecionar_pasta
 
 #criando a janela principal
 janela = tk.Tk()
@@ -13,27 +14,10 @@ janela.geometry("400x300")
 # função para selecionar a pasta e gerar a lista de arquivos
 pasta_selecionada = ""
 
-def selecionar_pasta():
-    global pasta_selecionada
-    pasta_selecionada = filedialog.askdirectory()
-
+def criar_planilha():
     label.config(text=f'Status: Pasta selecionada com sucesso.\n\n {pasta_selecionada}')
 
-    dados = []
-    for arquivo in Path(pasta_selecionada).rglob('*'):
-
-        if arquivo.is_file():
-
-            temp = {
-                "nome": arquivo.name,
-                "extensao": arquivo.suffix,
-                "pasta": arquivo.parent.name,
-                "caminho": str(arquivo),
-                "tamanho": arquivo.stat().st_size
-            }
-            dados.append(temp)
-
-    df = pd.DataFrame(dados)
+    df = selecionar_pasta()
 
     pasta_programa = Path(__file__).parent
 
@@ -43,7 +27,7 @@ def selecionar_pasta():
 
     label.config(
         text=f"""Status:\n
-        {len(dados)} arquivos encontrados\n\n
+        {len(df)} arquivos encontrados\n\n
         planilha gerada com sucesso em:\n
         {arquivo_excel}"""
     )
@@ -53,7 +37,7 @@ def selecionar_pasta():
 botao = tk.Button(
     janela,
     text="selecionar pasta",
-    command=selecionar_pasta
+    command=criar_planilha
 )
 botao.pack(pady=20)
 
