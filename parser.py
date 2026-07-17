@@ -1,17 +1,21 @@
+import re
 from pathlib import Path
 
 def separar_nome(name):
 
     nome_tratado = Path(name).stem
-    partes = nome_tratado.replace("-", " ").split(" ")
+    partes = re.match(
+        r"([A-Za-z]+)\s+(\d+)",
+        nome_tratado
+    )
     
-    if len(partes) < 2:
+    if partes is None:
         return {
             "valido": False,
             "erro": "nome fora do padrão"
         }
     return {
         "valido": True,
-        "prefixo": partes[0],
-        "sequencial": partes[1]
+        "prefixo": partes.group(1),
+        "sequencial": partes.group(2)
     }

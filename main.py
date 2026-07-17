@@ -17,7 +17,7 @@ pasta_selecionada = ""
 def criar_planilha():
     label.config(text=f'Status: Pasta selecionada com sucesso.\n\n {pasta_selecionada}')
 
-    df = selecionar_pasta()
+    df, arquivos_ok, arquivos_nok = selecionar_pasta()
 
     pasta_programa = Path(__file__).parent
 
@@ -25,12 +25,24 @@ def criar_planilha():
 
     df.to_excel(arquivo_excel, index=False)
 
+    if arquivos_nok :
+        pass
+
     label.config(
         text=f"""Status:\n
-        {len(df)} arquivos encontrados\n\n
+        {len(df)} arquivos encontrados\n
+        {arquivos_ok} arquivos salvos corretamente \n
+        {arquivos_nok} arquivos salvos incorrentamente! Tá vacilando cara!\n
+
+
+
         planilha gerada com sucesso em:\n
         {arquivo_excel}"""
     )
+
+#def atualizar_db():
+#    with open("Z:\ENGENHARIA\FUNCIONÁRIOS\Luan Rocha\scripts\SOS\js\db.js", "w", encoding="UTF-8") as arquivo:
+#       print(arquivo)
 
 
 # botão para selecionar a pasta e label para exibir o status da seleção

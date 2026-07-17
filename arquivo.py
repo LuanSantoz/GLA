@@ -7,25 +7,37 @@ from parser import separar_nome
 def selecionar_pasta():
     pasta_selecionada = filedialog.askdirectory()
 
-    dados = []
+    if not pasta_selecionada:
+        return None
+
+    dados_ok = []
+    dados_nok = []
     for arquivo in Path(pasta_selecionada).rglob("*"):
         if not arquivo.is_file():
             continue
         
         nome = separar_nome(arquivo.name)
         if nome["valido"] != True:
-            continue
+            arquivos_nok = {
+                "nome": arquivo.name,
+                "pasta": arquivo.parent.name,
+                "caminho": str(arquivo),
+                "tamanho": arquivo.stat().st_size
+            }
+            dados_nok.append(arquivos_nok)
 
-        temp = {
-            "prefixo": nome["prefixo"],
-            "sequencial": nome["sequencial"],
-            "extensao": arquivo.suffix,
-            "pasta": arquivo.parent.name,
-            "caminho": str(arquivo),
-            "tamanho": arquivo.stat().st_size
-        }
-        dados.append(temp)
+        else:
+            arquivos_ok = {
+                "prefixo": nome["prefixo"],
+                "sequencial": nome["sequencial"],
+                "nome": arquivo.name,
+                "pasta": arquivo.parent.name,
+                "caminho": str(arquivo),
+                "tamanho": arquivo.stat().st_size
+            }
+            dados_ok.append(arquivos_ok)
 
-    df = pd.DataFrame(dados)
 
-    return df
+    df = pd.DataFrame(dados_ok + dados_nok)
+
+    return df, len(dados_ok), len(dados_nok)
